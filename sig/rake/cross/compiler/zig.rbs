@@ -1,0 +1,93 @@
+# Generated from lib/rake/cross/compiler/zig.rb with RBS::Inline
+
+module Rake
+  module Cross
+    module Compiler
+      module Zig
+        class NotFoundError < Error
+        end
+
+        class VersionError < Error
+        end
+
+        MINIMUM_VERSION: ::String
+
+        DEFAULT_VERSION: String
+
+        # Check if Zig is available and meets minimum version requirements
+        #
+        # @rbs return: bool
+        def self.available?: () -> bool
+
+        # Get the Zig version
+        #
+        # @raise [NotFoundError] if Zig is not found
+        # @rbs return: String -- Version string (e.g., "0.11.0")
+        def self.version: () -> String
+
+        # Get the path to the Zig executable
+        # Will auto-install Zig if not found and auto_install is enabled
+        #
+        # @rbs return: String
+        def self.executable: () -> String
+
+        # @rbs return: void
+        def self.reset_executable!: () -> void
+
+        # Check if auto-install is enabled
+        #
+        # @rbs return: bool
+        def self.auto_install?: () -> bool
+
+        # Check if Zig version meets minimum requirements
+        #
+        # @rbs return: bool
+        def self.version_ok?: () -> bool
+
+        # Verify Zig is available and meets requirements
+        #
+        # @raise [NotFoundError] if Zig is not found
+        # @raise [VersionError] if Zig version is too old
+        # @rbs return: true
+        def self.verify!: () -> true
+
+        # Build the CC command for a target platform
+        #
+        # @rbs target: String -- Zig target triple
+        # @rbs extra_flags: Array[String] -- Additional flags
+        # @rbs return: String
+        def self.cc: (String target, ?extra_flags: Array[String]) -> String
+
+        # Build the CXX command for a target platform
+        #
+        # @rbs target: String -- Zig target triple
+        # @rbs extra_flags: Array[String] -- Additional flags
+        # @rbs return: String
+        def self.cxx: (String target, ?extra_flags: Array[String]) -> String
+
+        # Build the AR command
+        #
+        # @rbs return: String
+        def self.ar: () -> String
+
+        # Build the RANLIB command (zig ar handles this)
+        #
+        # @rbs return: String
+        def self.ranlib: () -> String
+
+        # Get environment variables for cross-compilation
+        #
+        # @rbs ruby_platform: String -- Ruby platform (e.g., "x86_64-linux")
+        # @rbs extra_cflags: Array[String] -- Additional CFLAGS
+        # @rbs extra_ldflags: Array[String] -- Additional LDFLAGS
+        # @rbs return: Hash[String, String]
+        def self.env_for: (String ruby_platform, ?extra_cflags: Array[String], ?extra_ldflags: Array[String]) -> Hash[String, String]
+
+        # List available Zig targets
+        #
+        # @rbs return: Array[String]
+        def self.available_targets: () -> Array[String]
+      end
+    end
+  end
+end

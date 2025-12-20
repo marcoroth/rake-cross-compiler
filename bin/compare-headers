@@ -1,0 +1,161 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Compare config.h files between Ruby versions on a platform
+# Usage: bin/compare-headers [platform] [version1] [version2]
+#
+# Examples:
+#   bin/compare-headers x86-linux-gnu 3.3.0 3.4.0
+#   bin/compare-headers x86_64-linux-gnu 3.4.0 4.0.0
+#
+# Run without arguments for interactive mode
+
+require "difftastic"
+
+VENDOR_DIR = File.expand_path("../vendor/ruby-headers", __dir__)
+
+def available_platforms
+  Dir.children(VENDOR_DIR).select { |file| File.directory?(File.join(VENDOR_DIR, file)) }.sort
+end
+
+def available_versions(platform)
+  platform_dir = File.join(VENDOR_DIR, platform)
+  return [] unless File.directory?(platform_dir)
+
+  Dir.children(platform_dir).select { |file| File.directory?(File.join(platform_dir, file)) }.sort
+end
+
+def config_h_path(platform, version)
+  File.join(VENDOR_DIR, platform, version, "ruby", "config.h")
+end
+
+def read_config_h(platform, version)
+  path = config_h_path(platform, version)
+  return nil unless File.exist?(path)
+
+  File.read(path)
+end
+
+def compare(platform, version1, version2)
+  content1 = read_config_h(platform, version1)
+  content2 = read_config_h(platform, version2)
+
+  unless content1
+    puts "Error: No config.h for #{platform}/#{version1}"
+    return
+  end
+
+  unless content2
+    puts "Error: No config.h for #{platform}/#{version2}"
+    return
+  end
+
+  differ = Difftastic::Differ.new(
+    background: :dark,
+    color: :always,
+    left_label: "Ruby #{version1}",
+    right_label: "Ruby #{version2}"
+  )
+
+  puts "Comparing #{platform}: Ruby #{version1} vs Ruby #{version2}"
+  puts "=" * 60
+  puts
+
+  result = differ.diff_c(content1, content2)
+
+  if result.strip.empty?
+    puts "No differences found."
+  else
+    puts result
+  end
+end
+
+def list_platforms
+  puts "Available platforms:"
+
+  available_platforms.each do |platform|
+    versions = available_versions(platform)
+    puts "  #{platform}: #{versions.join(", ")}"
+  end
+end
+
+def interactive_mode
+  require "gum"
+
+  platforms = available_platforms
+
+  if platforms.empty?
+    puts "No platforms found in #{VENDOR_DIR}"
+    exit 1
+  end
+
+  platform = Gum.filter(platforms, header: "Select a platform:")
+
+  if platform.nil? || platform.empty?
+    puts "No platform selected"
+    exit 1
+  end
+
+  versions = available_versions(platform)
+
+  if versions.length < 2
+    puts "Need at least 2 versions to compare, found: #{versions.length}"
+    exit 1
+  end
+
+  version1 = Gum.filter(versions, header: "Select first Ruby version:")
+
+  if version1.nil? || version1.empty?
+    puts "No version selected"
+    exit 1
+  end
+
+  remaining_versions = versions.reject { |v| v == version1 }
+  version2 = Gum.filter(remaining_versions, header: "Select second Ruby version:")
+
+  if version2.nil? || version2.empty?
+    puts "No version selected"
+    exit 1
+  end
+
+  compare(platform, version1, version2)
+end
+
+if __FILE__ == $PROGRAM_NAME
+  if ["--help", "-h"].include?(ARGV[0])
+    puts "Usage: bin/compare-headers [platform] [version1] [version2]"
+    puts
+    puts "Examples:"
+    puts "  bin/compare-headers x86-linux-gnu 3.3.0 3.4.0"
+    puts "  bin/compare-headers x86_64-linux-gnu 3.4.0 4.0.0"
+    puts
+    puts "Run without arguments for interactive mode"
+    puts
+    list_platforms
+    exit 0
+  end
+
+  if ["--list", "-l"].include?(ARGV[0])
+    list_platforms
+    exit 0
+  end
+
+  if ARGV.empty?
+    interactive_mode
+    exit 0
+  end
+
+  platform = ARGV[0]
+  version1 = ARGV[1]
+  version2 = ARGV[2]
+
+  unless version1 && version2
+    puts "Error: Please provide two versions to compare"
+    puts
+    puts "Available versions for #{platform}:"
+    puts "  #{available_versions(platform).join(", ")}"
+    exit 1
+  end
+
+  compare(platform, version1, version2)
+end

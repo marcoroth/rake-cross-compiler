@@ -1,0 +1,51 @@
+# Generated from lib/rake/cross/compiler/platform.rb with RBS::Inline
+
+module Rake
+  module Cross
+    module Compiler
+      module Platform
+        TARGETS: Hash[String, String]
+
+        SHARED_LIB_EXT: Hash[String, String]
+
+        SUPPORTED_PLATFORMS: Array[String]
+
+        # Convert a Ruby gem platform to a Zig target triple
+        #
+        # @rbs ruby_platform: String -- Ruby platform (e.g., "x86_64-linux")
+        # @rbs return: String -- Zig target triple (e.g., "x86_64-linux-gnu")
+        def self.zig_target: (String ruby_platform) -> String
+
+        # Check if a platform is supported
+        #
+        # @rbs ruby_platform: String -- Ruby platform
+        # @rbs return: bool
+        def self.supported?: (String ruby_platform) -> bool
+
+        # Get the shared library extension for a platform
+        #
+        # @rbs ruby_platform: String -- Ruby platform
+        # @rbs return: String -- File extension (e.g., "so", "bundle")
+        def self.shared_lib_ext: (String ruby_platform) -> String
+
+        # Detect if the platform is Windows-based
+        #
+        # @rbs ruby_platform: String -- Ruby platform
+        # @rbs return: bool
+        def self.windows?: (String ruby_platform) -> bool
+
+        # Detect if the platform is macOS-based
+        #
+        # @rbs ruby_platform: String -- Ruby platform
+        # @rbs return: bool
+        def self.darwin?: (String ruby_platform) -> bool
+
+        # Detect if the platform is Linux-based
+        #
+        # @rbs ruby_platform: String -- Ruby platform
+        # @rbs return: bool
+        def self.linux?: (String ruby_platform) -> bool
+      end
+    end
+  end
+end

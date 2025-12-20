@@ -1,0 +1,48 @@
+# Generated from lib/rake/cross/compiler/rake_tasks.rb with RBS::Inline
+
+module Rake
+  module Cross
+    module Compiler
+      # Rake task definitions for Zig cross-compilation
+      #
+      # @example Load in Rakefile
+      #   require "rake/cross/compiler/rake_tasks"
+      #
+      #   # This defines tasks like:
+      #   #   rake zig:setup[platforms]   - Set up cross-ruby configs for platforms
+      #   #   rake zig:env[platform]      - Show environment for a platform
+      #   #   rake zig:compile[platform]  - Compile for a platform with Zig
+      #   #   rake zig:platforms          - List supported platforms
+      module RakeTasks
+        # Install Rake tasks
+        #
+        # @rbs platforms: Array[String]? -- Platforms to create tasks for (nil = all)
+        # @rbs ruby_versions: Array[String]? -- Ruby versions to set up (nil = current)
+        # @rbs return: void
+        def self.install: (?platforms: Array[String]?, ?ruby_versions: Array[String]?) -> void
+
+        # @rbs return: void
+        private def self.define_setup_task: () -> void
+
+        # @rbs return: void
+        private def self.define_info_tasks: () -> void
+
+        # @rbs return: void
+        private def self.define_env_task: () -> void
+
+        # @rbs platforms: Array[String]
+        # @rbs return: void
+        private def self.define_compile_tasks: (Array[String] platforms) -> void
+
+        # @rbs platforms: Array[String]
+        # @rbs return: void
+        private def self.define_native_tasks: (Array[String] platforms) -> void
+
+        # @rbs platform: String
+        # @rbs &block: ^() -> void
+        # @rbs return: void
+        private def self.run_with_zig_env: (String platform) -> void
+      end
+    end
+  end
+end

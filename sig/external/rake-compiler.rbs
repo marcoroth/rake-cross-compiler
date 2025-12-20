@@ -1,0 +1,14 @@
+# Stubs for external gems without RBS definitions
+
+module Rake
+  class ExtensionTask
+    attr_accessor cross_compile: bool
+    attr_accessor cross_platform: Array[String] | String
+
+    def initialize: (?String? name, ?Gem::Specification? gem_spec) ?{ (ExtensionTask) -> void } -> void
+  end
+
+  module Task
+    def self.task_defined?: (String name) -> bool
+  end
+end

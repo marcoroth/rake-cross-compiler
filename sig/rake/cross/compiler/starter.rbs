@@ -1,0 +1,56 @@
+# Generated from lib/rake/cross/compiler/starter.rb with RBS::Inline
+
+module Rake
+  module Cross
+    module Compiler
+      class Starter
+        # Run a command with shell wrapper for a target platform
+        #
+        # @rbs cmd: String -- Command to execute
+        # @rbs platform: String? -- Target platform(s), space-separated
+        # @rbs verbose: bool? -- Print command info before execution
+        # @rbs cflags: Array[String] -- Additional CFLAGS
+        # @rbs ldflags: Array[String] -- Additional LDFLAGS
+        # @rbs env: Hash[String, String]? -- Additional environment variables
+        # @rbs ruby_cc_version: String? -- RUBY_CC_VERSION value
+        # @rbs check_zig: bool -- Whether to verify Zig installation
+        # @rbs &block: ^(bool, Process::Status) -> void -- Block called with success flag and Process::Status
+        # @rbs return: bool -- Success status
+        def self.sh: (String cmd, ?platform: String?, ?verbose: bool?, ?cflags: Array[String], ?ldflags: Array[String], ?env: Hash[String, String]?, ?ruby_cc_version: String?, ?check_zig: bool) ?{ (?) -> untyped } -> bool
+
+        # Run a command directly for a target platform
+        #
+        # @rbs *args: String -- Command and arguments
+        # @rbs platform: String? -- Target platform(s), space-separated
+        # @rbs verbose: bool? -- Print command info before execution
+        # @rbs cflags: Array[String] -- Additional CFLAGS
+        # @rbs ldflags: Array[String] -- Additional LDFLAGS
+        # @rbs env: Hash[String, String]? -- Additional environment variables
+        # @rbs ruby_cc_version: String? -- RUBY_CC_VERSION value
+        # @rbs check_zig: bool -- Whether to verify Zig installation
+        # @rbs &block: ^(bool, Process::Status) -> void -- Block called with success flag and Process::Status
+        # @rbs return: bool -- Success status
+        def self.exec: (*String args, ?platform: String?, ?verbose: bool?, ?cflags: Array[String], ?ldflags: Array[String], ?env: Hash[String, String]?, ?ruby_cc_version: String?, ?check_zig: bool) ?{ (?) -> untyped } -> bool
+
+        # @rbs args: Array[String]
+        # @rbs platform: String
+        # @rbs verbose: bool?
+        # @rbs cflags: Array[String]
+        # @rbs ldflags: Array[String]
+        # @rbs env: Hash[String, String]?
+        # @rbs ruby_cc_version: String?
+        # @rbs &block: ^(bool, Process::Status) -> void
+        # @rbs return: bool
+        private def self.run_for_platform: (Array[String] args, String platform, verbose: bool?, cflags: Array[String], ldflags: Array[String], env: Hash[String, String]?, ruby_cc_version: String?) -> bool
+
+        # @rbs platform: String?
+        # @rbs return: String
+        private def self.resolve_platforms: (String? platform) -> String
+
+        # @rbs verbose: bool?
+        # @rbs return: bool
+        private def self.verbose?: (bool? verbose) -> bool
+      end
+    end
+  end
+end

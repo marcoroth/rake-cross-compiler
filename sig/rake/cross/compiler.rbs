@@ -1,0 +1,192 @@
+# Generated from lib/rake/cross/compiler.rb with RBS::Inline
+
+module Rake
+  module Cross
+    # Cross-compile Ruby native extensions using Zig
+    #
+    # @example Basic usage
+    #   Rake::Cross::Compiler.sh("rake compile", platform: "x86_64-linux")
+    #
+    # @example Multiple platforms
+    #   Rake::Cross::Compiler.sh("rake native gem", platform: "x86_64-linux aarch64-linux")
+    #
+    # @example With block for error handling
+    #   Rake::Cross::Compiler.sh("rake compile", platform: "arm64-darwin") do |ok, status|
+    #     puts "Build failed!" unless ok
+    #   end
+    module Compiler
+      class Error < StandardError
+      end
+
+      # Run a command in a shell with Zig cross-compilation environment
+      #
+      # @example
+      #   Rake::Cross::Compiler.sh("bundle && rake native gem", platform: "x86_64-linux")
+      #
+      # @rbs cmd: String -- Shell command to execute
+      # @rbs platform: String? -- Target platform(s), space-separated
+      # @rbs verbose: bool? -- Print command info before execution
+      # @rbs cflags: Array[String] -- Additional CFLAGS
+      # @rbs ldflags: Array[String] -- Additional LDFLAGS
+      # @rbs env: Hash[String, String]? -- Additional environment variables
+      # @rbs ruby_cc_version: String? -- RUBY_CC_VERSION value
+      # @rbs check_zig: bool -- Whether to verify Zig installation
+      # @rbs &block: ^(bool, Process::Status) -> void -- Called with success flag and Process::Status
+      # @rbs return: bool -- Success status
+      def self.sh: (String cmd, ?platform: String?, ?verbose: bool?, ?cflags: Array[String], ?ldflags: Array[String], ?env: Hash[String, String]?, ?ruby_cc_version: String?, ?check_zig: bool) ?{ (?) -> untyped } -> bool
+
+      # Run a command directly with Zig cross-compilation environment
+      #
+      # @example
+      #   Rake::Cross::Compiler.exec("make", "-j4", platform: "aarch64-linux")
+      #
+      # @rbs *args: String -- Command and arguments
+      # @rbs platform: String? -- Target platform(s), space-separated
+      # @rbs verbose: bool? -- Print command info before execution
+      # @rbs cflags: Array[String] -- Additional CFLAGS
+      # @rbs ldflags: Array[String] -- Additional LDFLAGS
+      # @rbs env: Hash[String, String]? -- Additional environment variables
+      # @rbs ruby_cc_version: String? -- RUBY_CC_VERSION value
+      # @rbs check_zig: bool -- Whether to verify Zig installation
+      # @rbs &block: ^(bool, Process::Status) -> void -- Called with success flag and Process::Status
+      # @rbs return: bool -- Success status
+      def self.exec: (*String args, ?platform: String?, ?verbose: bool?, ?cflags: Array[String], ?ldflags: Array[String], ?env: Hash[String, String]?, ?ruby_cc_version: String?, ?check_zig: bool) ?{ (?) -> untyped } -> bool
+
+      # Get environment variables for a target platform
+      #
+      # Useful for manual integration or debugging.
+      #
+      # @example
+      #   env = Rake::Cross::Compiler.env_for("x86_64-linux")
+      #   # => {"CC"=>"zig cc -target x86_64-linux-gnu", "CXX"=>"zig c++ -target x86_64-linux-gnu", ...}
+      #
+      # @rbs platform: String -- Target platform
+      # @rbs cflags: Array[String] -- Additional CFLAGS
+      # @rbs ldflags: Array[String] -- Additional LDFLAGS
+      # @rbs return: Hash[String, String] -- Environment variables
+      def self.env_for: (String platform, ?cflags: Array[String], ?ldflags: Array[String]) -> Hash[String, String]
+
+      # Check if Zig is available
+      #
+      # @rbs return: bool
+      def self.zig_available?: () -> bool
+
+      # Get Zig version
+      #
+      # @raise [Zig::NotFoundError] if Zig is not installed
+      # @rbs return: String -- Version string
+      def self.zig_version: () -> String
+
+      # Verify Zig installation meets requirements
+      #
+      # @raise [Zig::NotFoundError] if Zig is not installed
+      # @raise [Zig::VersionError] if version is too old
+      # @rbs return: true
+      def self.verify_zig!: () -> true
+
+      # List supported platforms
+      #
+      # @rbs return: Array[String]
+      def self.supported_platforms: () -> Array[String]
+
+      # Check if a platform is supported
+      #
+      # @rbs platform: String -- Platform name
+      # @rbs return: bool
+      def self.platform_supported?: (String platform) -> bool
+
+      # Set up cross-Ruby configurations for rake-compiler
+      #
+      # Creates rbconfig.rb stubs in ~/.rake-compiler for cross-compilation.
+      # Call this before using rake-compiler's native:* tasks.
+      #
+      # Uses versions from RUBY_CC_VERSION env var if set, otherwise
+      # auto-detects versions common to all platforms.
+      #
+      # @example
+      #   Rake::Cross::Compiler.setup_cross_ruby(
+      #     platforms: %w[x86_64-linux-gnu aarch64-linux-gnu],
+      #     ruby_versions: %w[3.3.0 3.4.0]
+      #   )
+      #
+      # @rbs platforms: Array[String] -- Target platforms
+      # @rbs ruby_versions: Array[String]? -- Ruby versions (defaults to RUBY_CC_VERSION or available versions)
+      # @rbs return: void
+      def self.setup_cross_ruby: (platforms: Array[String], ?ruby_versions: Array[String]?) -> void
+
+      # Get available Ruby versions from vendored headers
+      #
+      # Returns versions available for any of the specified platforms (union).
+      # Use common_only: true to get only versions available on ALL platforms.
+      #
+      # @rbs platforms: Array[String]? -- Platforms to check (nil = all)
+      # @rbs common_only: bool -- If true, only return versions common to all platforms
+      # @rbs return: Array[String] -- Available Ruby versions
+      def self.available_ruby_versions: (?platforms: Array[String]?, ?common_only: bool) -> Array[String]
+
+      # Check if a Ruby version is available for a specific platform
+      #
+      # @rbs platform: String -- Platform to check
+      # @rbs ruby_version: String -- Ruby version to check
+      # @rbs return: bool
+      def self.ruby_version_available?: (platform: String, ruby_version: String) -> bool
+
+      # Get Ruby versions matching the given requirements
+      #
+      # Filters available vendored Ruby versions by Gem::Requirement.
+      # Only returns versions available for all specified platforms.
+      #
+      # @example
+      #   Rake::Cross::Compiler.ruby_cc_version(">= 3.1.0", "< 4.0")
+      #   # => "3.4.0:3.3.0:3.2.0:3.1.0"
+      #
+      # @example With gemspec requirement and platforms
+      #   spec = Gem::Specification.load("my.gemspec")
+      #   Rake::Cross::Compiler.ruby_cc_version(spec.required_ruby_version, platforms: PLATFORMS)
+      #   # => "3.4.0:3.3.0:3.2.0:3.1.0"
+      #
+      # @rbs *requirements: String | Gem::Requirement -- Version requirements
+      # @rbs platforms: Array[String]? -- Platforms to check (nil = all)
+      # @rbs return: String -- Colon-separated version string for RUBY_CC_VERSION
+      def self.ruby_cc_version: (*String | Gem::Requirement requirements, ?platforms: Array[String]?) -> String
+
+      # Set RUBY_CC_VERSION environment variable based on requirements
+      #
+      # @example
+      #   Rake::Cross::Compiler.set_ruby_cc_version(">= 3.1.0")
+      #
+      # @example With platforms
+      #   Rake::Cross::Compiler.set_ruby_cc_version(">= 3.1.0", platforms: PLATFORMS)
+      #
+      # @rbs *requirements: String | Gem::Requirement -- Version requirements
+      # @rbs platforms: Array[String]? -- Platforms to check (nil = all)
+      # @rbs return: String -- The RUBY_CC_VERSION value that was set
+      def self.set_ruby_cc_version: (*String | Gem::Requirement requirements, ?platforms: Array[String]?) -> String
+
+      # Get the Zig target triple for a Ruby platform
+      #
+      # @rbs ruby_platform: String -- Ruby platform name
+      # @rbs return: String -- Zig target triple
+      def self.zig_target_for: (String ruby_platform) -> String
+
+      # Install Rake tasks for Zig cross-compilation
+      #
+      # Call this in your Rakefile to add zig:compile:* and zig:native:* tasks.
+      #
+      # @example In Rakefile
+      #   require "rake/cross/compiler"
+      #   Rake::Cross::Compiler.install_tasks
+      #
+      # @example With specific platforms
+      #   Rake::Cross::Compiler.install_tasks(
+      #     platforms: %w[x86_64-linux aarch64-linux arm64-darwin]
+      #   )
+      #
+      # @rbs platforms: Array[String]? -- Platforms to create tasks for (nil = all)
+      # @rbs return: void
+      def self.install_tasks: (?platforms: Array[String]?) -> void
+    end
+  end
+end
+
+RakeCrossCompiler: untyped

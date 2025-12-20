@@ -1,0 +1,60 @@
+# Generated from lib/rake/cross/compiler/cross_ruby_config.rb with RBS::Inline
+
+module Rake
+  module Cross
+    module Compiler
+      # Generates cross-ruby configurations for rake-compiler
+      #
+      # Creates minimal rbconfig.rb stubs that allow rake-compiler's
+      # cross-compilation to work with Zig as the compiler.
+      class CrossRubyConfig
+        RAKE_COMPILER_CONFIG_PATH: String
+
+        RAKE_COMPILER_DIR: String
+
+        PLATFORM_CONFIG: Hash[String, { dlext: String, target_os: String, gnu_platform: String }]
+
+        # Set up cross-ruby configurations for the given platforms and Ruby versions
+        #
+        # Skips platform/version combinations where headers are not available.
+        #
+        # @rbs platforms: Array[String] -- Target platforms
+        # @rbs ruby_versions: Array[String]? -- Ruby versions (e.g., ["3.3.0", "3.2.0"])
+        # @rbs return: void
+        def self.setup: (platforms: Array[String], ?ruby_versions: Array[String]?) -> void
+
+        # Check if headers are available for a platform/version combination
+        #
+        # @rbs platform: String -- Target platform
+        # @rbs ruby_version: String -- Ruby version
+        # @rbs return: bool
+        def self.headers_available?: (String platform, String ruby_version) -> bool
+
+        # Generate an rbconfig.rb stub for a platform/version
+        #
+        # @rbs platform: String -- Target platform
+        # @rbs ruby_version: String -- Ruby version
+        # @rbs return: String -- Path to generated rbconfig.rb
+        def self.generate_rbconfig: (String platform, String ruby_version) -> String
+
+        # @rbs return: Hash[String, String]
+        private def self.load_config: () -> Hash[String, String]
+
+        # @rbs config: Hash[String, String]
+        # @rbs return: void
+        private def self.save_config: (Hash[String, String] config) -> void
+
+        # @rbs platform: String
+        # @rbs ruby_version: String
+        # @rbs zig_target: String
+        # @rbs dlext: String
+        # @rbs target_os: String
+        # @rbs gnu_platform: String
+        # @rbs rubyhdrdir: String
+        # @rbs rubyarchhdrdir: String
+        # @rbs return: String
+        private def self.generate_rbconfig_content: (platform: String, ruby_version: String, zig_target: String, dlext: String, target_os: String, gnu_platform: String, rubyhdrdir: String, rubyarchhdrdir: String) -> String
+      end
+    end
+  end
+end

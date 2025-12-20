@@ -1,0 +1,82 @@
+# Generated from lib/rake/cross/compiler/extension_task.rb with RBS::Inline
+
+module Rake
+  module Cross
+    module Compiler
+      # Extension task that integrates with rake-compiler using Zig for cross-compilation
+      #
+      # @example Basic usage in Rakefile
+      #   require "rake/cross/compiler/extension_task"
+      #
+      #   Rake::Cross::Compiler::ExtensionTask.new("my_extension") do |ext|
+      #     ext.cross_compile = true
+      #     ext.cross_platform = %w[x86_64-linux aarch64-linux arm64-darwin]
+      #   end
+      #
+      # @example With gem specification
+      #   spec = Gem::Specification.load("my_gem.gemspec")
+      #
+      #   Rake::Cross::Compiler::ExtensionTask.new("my_extension", spec) do |ext|
+      #     ext.cross_compile = true
+      #     ext.cross_platform = Rake::Cross::Compiler::Platform::SUPPORTED_PLATFORMS
+      #   end
+      class ExtensionTask
+        @name: String?
+
+        @gem_spec: Gem::Specification?
+
+        @cross_platforms: Array[String]
+
+        @rake_compiler_task: Rake::ExtensionTask
+
+        attr_reader rake_compiler_task: Rake::ExtensionTask
+
+        # Create a new ExtensionTask that wraps rake-compiler's ExtensionTask
+        #
+        # @rbs name: String? -- Extension name
+        # @rbs gem_spec: Gem::Specification? -- Gem specification
+        # @rbs block: ^(Rake::ExtensionTask) -> void -- Block for configuration
+        # @rbs return: void
+        def initialize: (?String? name, ?Gem::Specification? gem_spec) ?{ (?) -> untyped } -> void
+
+        private
+
+        # @rbs return: void
+        def define_zig_tasks: () -> void
+
+        # @rbs return: void
+        def define_zig_compile_tasks: () -> void
+
+        # @rbs return: void
+        def define_zig_native_tasks: () -> void
+
+        # @rbs return: void
+        def define_zig_cross_task: () -> void
+
+        # @rbs platform: String
+        # @rbs &block: ^() -> void
+        # @rbs return: void
+        def with_zig_env: (String platform) -> void
+      end
+
+      # Helper module to add Zig cross-compilation to an existing ExtensionTask
+      module ExtensionTaskHelper
+        # Enable Zig cross-compilation for the given platforms
+        #
+        # @example
+        #   Rake::ExtensionTask.new("my_ext", spec) do |ext|
+        #     ext.cross_compile = true
+        #     ext.cross_platform = %w[x86_64-linux arm64-darwin]
+        #   end
+        #
+        #   # Add Zig tasks for those platforms
+        #   Rake::Cross::Compiler.enable_zig_tasks(%w[x86_64-linux arm64-darwin])
+        #
+        # @rbs platforms: Array[String] -- Target platforms
+        # @rbs extension_name: String? -- Optional extension name
+        # @rbs return: void
+        def self.enable_zig_tasks: (Array[String] platforms, ?extension_name: String?) -> void
+      end
+    end
+  end
+end

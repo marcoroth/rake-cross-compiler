@@ -1,0 +1,91 @@
+# frozen_string_literal: true
+
+require_relative "../../test_helper"
+
+module Rake
+  module Cross
+    class TestCompiler < Minitest::Spec
+      before do
+        Compiler::Zig.reset_executable!
+        @original_auto_install = ENV.fetch("RAKE_CROSS_COMPILER_AUTO_INSTALL_ZIG", nil)
+
+        ENV["RAKE_CROSS_COMPILER_AUTO_INSTALL_ZIG"] = "false"
+      end
+
+      after do
+        Compiler::Zig.reset_executable!
+
+        if @original_auto_install
+          ENV["RAKE_CROSS_COMPILER_AUTO_INSTALL_ZIG"] = @original_auto_install
+        else
+          ENV.delete("RAKE_CROSS_COMPILER_AUTO_INSTALL_ZIG")
+        end
+      end
+
+      it "has a version number" do
+        refute_nil ::Rake::Cross::Compiler::VERSION
+      end
+
+      it "has convenience alias" do
+        assert_equal Rake::Cross::Compiler, RakeCrossCompiler
+      end
+
+      it "lists supported platforms" do
+        platforms = Rake::Cross::Compiler.supported_platforms
+
+        assert_includes platforms, "x86_64-linux"
+        assert_includes platforms, "aarch64-linux"
+        assert_includes platforms, "arm64-darwin"
+        assert_includes platforms, "x86_64-darwin"
+        assert_includes platforms, "x64-mingw32"
+      end
+
+      it "checks if platform is supported" do
+        assert Rake::Cross::Compiler.platform_supported?("x86_64-linux")
+        assert Rake::Cross::Compiler.platform_supported?("arm64-darwin")
+        refute Rake::Cross::Compiler.platform_supported?("unknown-platform")
+      end
+
+      it "returns zig target for platform" do
+        assert_equal "x86_64-linux-gnu", Rake::Cross::Compiler.zig_target_for("x86_64-linux")
+        assert_equal "aarch64-macos", Rake::Cross::Compiler.zig_target_for("arm64-darwin")
+        assert_equal "x86_64-windows-gnu", Rake::Cross::Compiler.zig_target_for("x64-mingw32")
+      end
+
+      it "raises for unsupported platform in zig_target_for" do
+        assert_raises(Rake::Cross::Compiler::Error) do
+          Rake::Cross::Compiler.zig_target_for("unknown-platform")
+        end
+      end
+
+      it "builds env_for with compiler settings" do
+        env = Rake::Cross::Compiler.env_for("x86_64-linux")
+
+        assert_equal "zig cc -target x86_64-linux-gnu", env["CC"]
+        assert_equal "zig c++ -target x86_64-linux-gnu", env["CXX"]
+        assert_equal "zig ar", env["AR"]
+        assert_equal "zig ranlib", env["RANLIB"]
+        assert_equal "x86_64-linux", env["RAKE_CROSS_COMPILER_TARGET"]
+        assert_equal "x86_64-linux-gnu", env["RAKE_CROSS_COMPILER_ZIG_TARGET"]
+      end
+
+      it "sets deployment target for darwin in env_for" do
+        env = Rake::Cross::Compiler.env_for("arm64-darwin")
+
+        assert_equal "10.13", env["MACOSX_DEPLOYMENT_TARGET"]
+      end
+
+      it "includes extra cflags in env_for" do
+        env = Rake::Cross::Compiler.env_for("x86_64-linux", cflags: ["-O2", "-Wall"])
+
+        assert_equal "-O2 -Wall", env["CFLAGS"]
+      end
+
+      it "includes extra ldflags in env_for" do
+        env = Rake::Cross::Compiler.env_for("x86_64-linux", ldflags: ["-lm", "-lpthread"])
+
+        assert_equal "-lm -lpthread", env["LDFLAGS"]
+      end
+    end
+  end
+end

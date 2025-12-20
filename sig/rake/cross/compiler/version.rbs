@@ -1,0 +1,9 @@
+# Generated from lib/rake/cross/compiler/version.rb with RBS::Inline
+
+module Rake
+  module Cross
+    module Compiler
+      VERSION: ::String
+    end
+  end
+end

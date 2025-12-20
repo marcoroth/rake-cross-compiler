@@ -1,0 +1,33 @@
+# Generated from lib/rake/cross/compiler/ruby_headers.rb with RBS::Inline
+
+module Rake
+  module Cross
+    module Compiler
+      # Manages Ruby headers for cross-compilation
+      #
+      # Uses the host Ruby's common headers and vendored platform-specific config.h files.
+      module RubyHeaders
+        CACHE_DIR: String
+
+        VENDOR_DIR: String
+
+        PLATFORM_ARCH_DIRS: Hash[String, String]
+
+        # Set up headers for a target platform and Ruby version
+        #
+        # Uses host Ruby's common headers + vendored platform-specific config.h
+        #
+        # @rbs platform: String -- Target platform (e.g., "x86_64-linux-gnu")
+        # @rbs ruby_version: String -- Ruby version (e.g., "3.4.0")
+        # @rbs return: Hash[Symbol, String] -- Paths to header directories { rubyhdrdir:, rubyarchhdrdir: }
+        def self.setup: (platform: String, ruby_version: String) -> Hash[Symbol, String]
+
+        # @rbs platform: String
+        # @rbs ruby_version: String
+        # @rbs arch_dir: String
+        # @rbs return: void
+        private def self.ensure_platform_config_h: (String platform, String ruby_version, String arch_dir) -> void
+      end
+    end
+  end
+end

@@ -1,0 +1,84 @@
+# Generated from lib/rake/cross/compiler/zig_installer.rb with RBS::Inline
+
+module Rake
+  module Cross
+    module Compiler
+      module ZigInstaller
+        DEFAULT_VERSION: String
+
+        DOWNLOAD_BASE_URL: String
+
+        INDEX_URL: String
+
+        CACHE_DIR: String
+
+        PLATFORM_MAP: Hash[[ String, String ], String]
+
+        # Ensure Zig is available, downloading if necessary
+        #
+        # @rbs version: String -- Zig version to install
+        # @rbs return: String -- Path to zig executable
+        def self.ensure_installed: (?version: String) -> String
+
+        # Install a specific Zig version
+        #
+        # @rbs version: String -- Zig version to install
+        # @rbs return: String -- Path to zig executable
+        def self.install: (?String version) -> String
+
+        # Get the path to cached Zig executable
+        #
+        # @rbs version: String -- Zig version
+        # @rbs return: String -- Path to executable
+        def self.cached_executable: (?String version) -> String
+
+        # Check if system Zig is available
+        #
+        # @rbs return: bool
+        def self.system_zig_available?: () -> bool
+
+        # Get system Zig version
+        #
+        # @rbs return: String?
+        def self.system_zig_version: () -> String?
+
+        # Check if system Zig meets version requirement
+        #
+        # @rbs required_version: String
+        # @rbs return: bool
+        def self.system_zig_version_ok?: (String required_version) -> bool
+
+        # Get current host platform identifier
+        #
+        # @rbs return: String -- Platform string like "aarch64-macos"
+        def self.host_platform: () -> String
+
+        # Fetch content from a URL using Net::HTTP
+        #
+        # @rbs url: String
+        # @rbs return: String -- Response body
+        private def self.http_get: (String url) -> String
+
+        # Fetch download URL and hash for a version
+        #
+        # @rbs version: String
+        # @rbs return: [String, String?] -- [url, sha256]
+        private def self.fetch_download_info: (String version) -> [ String, String? ]
+
+        # Download a file with optional hash verification
+        #
+        # @rbs url: String
+        # @rbs expected_hash: String?
+        # @rbs return: String -- Path to downloaded file
+        private def self.download: (String url, ?String? expected_hash) -> String
+
+        # Extract archive to install directory
+        #
+        # @rbs archive_path: String
+        # @rbs version: String
+        # @rbs return: void
+        private def self.extract: (String archive_path, String version) -> void
+      end
+    end
+  end
+end
