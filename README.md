@@ -342,6 +342,29 @@ bundle exec rake test
 bundle exec steep check
 ```
 
+### Adding a new Ruby version
+
+The headers and exported symbols of each Ruby version are extracted from the [rake-compiler-dock](https://github.com/rake-compiler/rake-compiler-dock) images, so a new version can be added once a rake-compiler-dock release includes it. You only need Docker for this step, not for using the gem.
+
+1. Update `scripts/extract-ruby-headers.rb`:
+   - Set `DOCKER_TAG` to the rake-compiler-dock release that includes the new version.
+   - Add the version to `RUBY_VERSIONS`, using `.0` as the patch version (e.g. `4.2.0`).
+   - List its patch releases in `VERSION_ALTERNATIVES`, newest first. Also add the patch releases the new images ship for the older Ruby versions. Only list final releases, since the headers of previews and release candidates can still change.
+
+2. Run the script with Docker running. It pulls one large image per platform:
+
+   ```bash
+   ruby scripts/extract-ruby-headers.rb
+   ```
+
+   Reading the symbols needs LLVM's `objdump`, which is the default on macOS. On Linux, run it with `OBJDUMP=llvm-objdump`.
+
+3. Review the changes in `vendor/`. `bin/compare-headers x86_64-linux-gnu 4.0.0 4.1.0` shows how `config.h` differs between two versions.
+
+4. Update the versions in this README and in `test/rake/cross/compiler_test.rb`, then run the tests.
+
+The gem picks up new versions from `vendor/` automatically, nothing in `lib/` needs to change. Projects using the gem have to run their `gem:prepare` task again to build for the new version.
+
 ## Contributing
 
 Bug reports and pull requests are welcome on GitHub at https://github.com/marcoroth/rake-cross-compiler.
