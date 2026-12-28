@@ -10,11 +10,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    name: Ruby ${{ matrix.ruby }}
+    name: Ruby ${{ matrix.ruby }}, Zig ${{ matrix.zig }}
     strategy:
+      fail-fast: false
       matrix:
         ruby:
-          - '3.4.8'
+          - '3.4'
+        zig:
+          - '0.15.2'
+          - '0.17.1'
 
     steps:
       - name: Checkout
@@ -25,6 +29,11 @@ jobs:
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
+
+      - name: Set up Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: ${{ matrix.zig }}
 
       - name: Run tests
         run: bundle exec rake test
