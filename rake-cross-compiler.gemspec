@@ -25,7 +25,7 @@ Gem::Specification.new do |spec|
     "LICENSE.txt",
     "lib/**/*.rb",
     "sig/**/*.rbs",
-    "vendor/**/*"
+    "vendor/ruby-*/**/*"
   ]
   spec.bindir = "exe"
   spec.executables = spec.files.grep(%r{\Aexe/}) { |file| File.basename(file) }
