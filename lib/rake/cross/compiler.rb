@@ -85,7 +85,7 @@ module Rake
         #
         # @example
         #   env = Rake::Cross::Compiler.env_for("x86_64-linux")
-        #   # => {"CC"=>"zig cc -target x86_64-linux-gnu", "CXX"=>"zig c++ -target x86_64-linux-gnu", ...}
+        #   # => {"CC"=>"zig cc -target x86_64-linux-gnu.2.17", "CXX"=>"zig c++ -target x86_64-linux-gnu.2.17", ...}
         #
         # @rbs platform: String -- Target platform
         # @rbs cflags: Array[String] -- Additional CFLAGS

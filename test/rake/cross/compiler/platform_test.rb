@@ -7,10 +7,10 @@ module Rake
     module Compiler
       class TestPlatform < Minitest::Spec
         it "returns zig target for linux platforms" do
-          assert_equal "x86_64-linux-gnu", Platform.zig_target("x86_64-linux")
-          assert_equal "x86_64-linux-gnu", Platform.zig_target("x86_64-linux-gnu")
-          assert_equal "aarch64-linux-gnu", Platform.zig_target("aarch64-linux")
-          assert_equal "x86-linux-gnu", Platform.zig_target("x86-linux")
+          assert_equal "x86_64-linux-gnu.2.17", Platform.zig_target("x86_64-linux")
+          assert_equal "x86_64-linux-gnu.2.17", Platform.zig_target("x86_64-linux-gnu")
+          assert_equal "aarch64-linux-gnu.2.17", Platform.zig_target("aarch64-linux")
+          assert_equal "x86-linux-gnu.2.17", Platform.zig_target("x86-linux")
         end
 
         it "returns zig target for musl platforms" do
@@ -21,6 +21,12 @@ module Rake
         it "returns zig target for darwin platforms" do
           assert_equal "x86_64-macos", Platform.zig_target("x86_64-darwin")
           assert_equal "aarch64-macos", Platform.zig_target("arm64-darwin")
+        end
+
+        it "targets glibc 2.17 on all gnu platforms" do
+          Platform::TARGETS.each do |platform, target|
+            assert target.end_with?(".2.17"), platform if target.include?("linux-gnu")
+          end
         end
 
         it "returns zig target for windows platforms" do

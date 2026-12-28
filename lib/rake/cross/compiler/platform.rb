@@ -5,14 +5,14 @@ module Rake
     module Compiler
       module Platform
         TARGETS = {
-          "x86_64-linux" => "x86_64-linux-gnu",
-          "x86_64-linux-gnu" => "x86_64-linux-gnu",
-          "x86-linux" => "x86-linux-gnu",
-          "x86-linux-gnu" => "x86-linux-gnu",
-          "aarch64-linux" => "aarch64-linux-gnu",
-          "aarch64-linux-gnu" => "aarch64-linux-gnu",
-          "arm-linux" => "arm-linux-gnueabihf",
-          "arm-linux-gnu" => "arm-linux-gnueabihf",
+          "x86_64-linux" => "x86_64-linux-gnu.2.17",
+          "x86_64-linux-gnu" => "x86_64-linux-gnu.2.17",
+          "x86-linux" => "x86-linux-gnu.2.17",
+          "x86-linux-gnu" => "x86-linux-gnu.2.17",
+          "aarch64-linux" => "aarch64-linux-gnu.2.17",
+          "aarch64-linux-gnu" => "aarch64-linux-gnu.2.17",
+          "arm-linux" => "arm-linux-gnueabihf.2.17",
+          "arm-linux-gnu" => "arm-linux-gnueabihf.2.17",
 
           "x86_64-linux-musl" => "x86_64-linux-musl",
           "x86-linux-musl" => "x86-linux-musl",
@@ -55,7 +55,7 @@ module Rake
           # Convert a Ruby gem platform to a Zig target triple
           #
           # @rbs ruby_platform: String -- Ruby platform (e.g., "x86_64-linux")
-          # @rbs return: String -- Zig target triple (e.g., "x86_64-linux-gnu")
+          # @rbs return: String -- Zig target triple (e.g., "x86_64-linux-gnu.2.17")
           def zig_target(ruby_platform)
             target = TARGETS[ruby_platform]
             unless target

@@ -132,8 +132,8 @@ For manual integration or debugging:
 ```ruby
 env = RakeCrossCompiler.env_for("x86_64-linux")
 # => {
-#      "CC" => "zig cc -target x86_64-linux-gnu",
-#      "CXX" => "zig c++ -target x86_64-linux-gnu",
+#      "CC" => "zig cc -target x86_64-linux-gnu.2.17",
+#      "CXX" => "zig c++ -target x86_64-linux-gnu.2.17",
 #      "AR" => "zig ar",
 #      "RANLIB" => "zig ranlib",
 #      ...
@@ -155,20 +155,22 @@ RakeCrossCompiler.sh(
 
 | Ruby Platform | Zig Target |
 |---------------|------------|
-| `x86_64-linux` | `x86_64-linux-gnu` |
-| `x86_64-linux-gnu` | `x86_64-linux-gnu` |
+| `x86_64-linux` | `x86_64-linux-gnu.2.17` |
+| `x86_64-linux-gnu` | `x86_64-linux-gnu.2.17` |
 | `x86_64-linux-musl` | `x86_64-linux-musl` |
-| `aarch64-linux` | `aarch64-linux-gnu` |
-| `aarch64-linux-gnu` | `aarch64-linux-gnu` |
+| `aarch64-linux` | `aarch64-linux-gnu.2.17` |
+| `aarch64-linux-gnu` | `aarch64-linux-gnu.2.17` |
 | `aarch64-linux-musl` | `aarch64-linux-musl` |
-| `x86-linux` | `x86-linux-gnu` |
-| `x86-linux-gnu` | `x86-linux-gnu` |
+| `x86-linux` | `x86-linux-gnu.2.17` |
+| `x86-linux-gnu` | `x86-linux-gnu.2.17` |
 | `x86-linux-musl` | `x86-linux-musl` |
-| `arm-linux` | `arm-linux-gnueabihf` |
-| `arm-linux-gnu` | `arm-linux-gnueabihf` |
+| `arm-linux` | `arm-linux-gnueabihf.2.17` |
+| `arm-linux-gnu` | `arm-linux-gnueabihf.2.17` |
 | `arm-linux-musl` | `arm-linux-musleabihf` |
 | `x86_64-darwin` | `x86_64-macos` |
 | `arm64-darwin` | `aarch64-macos` |
+
+Gems built for the `linux-gnu` platforms work on systems with glibc 2.17 or newer. Functions that were added to glibc later aren't available to extensions, and `have_func` reports them as missing.
 
 ### Supported Ruby Versions
 

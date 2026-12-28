@@ -71,8 +71,8 @@ module Rake
         it "builds env_for with basic settings" do
           env = Zig.env_for("x86_64-linux")
 
-          assert_equal "zig cc -target x86_64-linux-gnu", env["CC"]
-          assert_equal "zig c++ -target x86_64-linux-gnu", env["CXX"]
+          assert_equal "zig cc -target x86_64-linux-gnu.2.17", env["CC"]
+          assert_equal "zig c++ -target x86_64-linux-gnu.2.17", env["CXX"]
           assert_equal "zig ar", env["AR"]
           assert_equal "zig ranlib", env["RANLIB"]
         end
@@ -81,7 +81,7 @@ module Rake
           env = Zig.env_for("x86_64-linux")
 
           assert_equal "x86_64-linux", env["RAKE_CROSS_COMPILER_TARGET"]
-          assert_equal "x86_64-linux-gnu", env["RAKE_CROSS_COMPILER_ZIG_TARGET"]
+          assert_equal "x86_64-linux-gnu.2.17", env["RAKE_CROSS_COMPILER_ZIG_TARGET"]
         end
 
         it "sets deployment target for darwin in env_for" do

@@ -13,7 +13,7 @@ module Rake
         # Convert a Ruby gem platform to a Zig target triple
         #
         # @rbs ruby_platform: String -- Ruby platform (e.g., "x86_64-linux")
-        # @rbs return: String -- Zig target triple (e.g., "x86_64-linux-gnu")
+        # @rbs return: String -- Zig target triple (e.g., "x86_64-linux-gnu.2.17")
         def self.zig_target: (String ruby_platform) -> String
 
         # Check if a platform is supported
