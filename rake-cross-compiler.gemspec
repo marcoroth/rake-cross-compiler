@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
   spec.description = "A lightweight alternative to rake-compiler-dock that uses Zig's cross-compilation capabilities instead of Docker containers. Cross-compile your Ruby gems for Linux and macOS from a single machine."
   spec.homepage = "https://github.com/marcoroth/rake-cross-compiler"
   spec.license = "MIT"
-  spec.required_ruby_version = ">= 3.1.0"
+  spec.required_ruby_version = ">= 3.2.0"
 
   spec.metadata["source_code_uri"] = "https://github.com/marcoroth/rake-cross-compiler"
   spec.metadata["changelog_uri"] = "https://github.com/marcoroth/rake-cross-compiler/releases"
