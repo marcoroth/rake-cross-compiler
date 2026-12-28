@@ -23,6 +23,7 @@ Gem::Specification.new do |spec|
     "rake-cross-compiler.gemspec",
     "Rakefile",
     "README.md",
+    "LICENSE.txt",
     "lib/**/*.rb",
     "sig/**/*.rbs",
     "vendor/**/*"

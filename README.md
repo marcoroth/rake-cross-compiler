@@ -371,7 +371,9 @@ Bug reports and pull requests are welcome on GitHub at https://github.com/marcor
 
 ## License
 
-The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
+The gem is available as open source under the terms of the [MIT License](LICENSE.txt).
+
+The files in `vendor/` come from [Ruby](https://github.com/ruby/ruby) and are covered by Ruby's own license, see [COPYING](vendor/ruby-common-headers/COPYING) and [BSDL](vendor/ruby-common-headers/BSDL).
 
 ## See Also
 
