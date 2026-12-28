@@ -1,0 +1,7 @@
+eaccess
+explicit_bzero
+rb_current_ec
+rb_current_ec_set
+rb_int128t2big
+rb_str_normalize_ospath
+ruby_qsort

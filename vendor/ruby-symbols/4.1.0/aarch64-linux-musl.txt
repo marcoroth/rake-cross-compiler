@@ -1,0 +1,4 @@
+rb_statx_new
+ruby_debug_current_ec
+ruby_debug_global_symbols
+ruby_debug_vm_exec

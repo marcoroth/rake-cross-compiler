@@ -5,19 +5,28 @@
 # Usage: ruby scripts/extract-ruby-headers.rb
 #
 # This script pulls rake-compiler-dock images and extracts the
-# platform-specific Ruby headers (config.h) for vendoring.
+# platform-specific Ruby headers (config.h) for vendoring, together with
+# the common headers (ruby.h and friends) and the names of the symbols
+# exported by each Ruby version.
+#
+# Reading the symbols needs LLVM's objdump, which is the default on macOS.
+# Set OBJDUMP=llvm-objdump elsewhere.
 
 require "English"
 require "fileutils"
 require "json"
+require "tmpdir"
 
 VENDOR_DIR = File.expand_path("../vendor/ruby-headers", __dir__)
+COMMON_VENDOR_DIR = File.expand_path("../vendor/ruby-common-headers", __dir__)
+SYMBOLS_VENDOR_DIR = File.expand_path("../vendor/ruby-symbols", __dir__)
+OBJDUMP = ENV.fetch("OBJDUMP", "objdump")
 
 # rake-compiler-dock image configurations
 # See: https://github.com/rake-compiler/rake-compiler-dock
 #
 # Each platform has:
-#   - image: the Docker image suffix (e.g., "x86_64-linux-gnu" -> ghcr.io/.../1.11.0.rc1-mri-x86_64-linux-gnu)
+#   - image: the Docker image suffix (e.g., "x86_64-linux-gnu" -> ghcr.io/.../1.13.0-mri-x86_64-linux-gnu)
 #   - install_dirs: possible directory names under /usr/local/rake-compiler/ruby/ (varies by Docker version)
 #   - header_arch_dir: the arch-specific subdirectory name in include/ruby-X.Y.0/ containing config.h
 #
@@ -76,19 +85,21 @@ PLATFORMS = {
   }
 }.freeze
 
-RUBY_VERSIONS = ["3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "4.0.0"].freeze
+RUBY_VERSIONS = ["3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "4.0.0", "4.1.0"].freeze
 
+# Only list final releases here, not previews or release candidates.
 VERSION_ALTERNATIVES = {
   "3.0.0" => ["3.0.7", "3.0.6", "3.0.5", "3.0.4", "3.0.3", "3.0.2", "3.0.1"],
   "3.1.0" => ["3.1.7", "3.1.6", "3.1.5", "3.1.4", "3.1.3", "3.1.2", "3.1.1"],
-  "3.2.0" => ["3.2.9", "3.2.8", "3.2.7", "3.2.6", "3.2.5", "3.2.4", "3.2.3", "3.2.2", "3.2.1"],
-  "3.3.0" => ["3.3.10", "3.3.9", "3.3.8", "3.3.7", "3.3.6", "3.3.5", "3.3.4", "3.3.3", "3.3.2", "3.3.1", "3.3.0"],
-  "3.4.0" => ["3.4.8", "3.4.7", "3.4.6", "3.4.5", "3.4.4", "3.4.3", "3.4.2", "3.4.1", "3.4.0"],
-  "4.0.0" => ["4.0.0", "4.0.0-rc1", "4.0.0-preview3", "4.0.0-preview2", "4.0.0-preview1"]
+  "3.2.0" => ["3.2.11", "3.2.10", "3.2.9", "3.2.8", "3.2.7", "3.2.6", "3.2.5", "3.2.4", "3.2.3", "3.2.2", "3.2.1"],
+  "3.3.0" => ["3.3.12", "3.3.11", "3.3.10", "3.3.9", "3.3.8", "3.3.7", "3.3.6", "3.3.5", "3.3.4", "3.3.3", "3.3.2", "3.3.1", "3.3.0"],
+  "3.4.0" => ["3.4.11", "3.4.10", "3.4.9", "3.4.8", "3.4.7", "3.4.6", "3.4.5", "3.4.4", "3.4.3", "3.4.2", "3.4.1", "3.4.0"],
+  "4.0.0" => ["4.0.10", "4.0.9", "4.0.8", "4.0.7", "4.0.6", "4.0.5", "4.0.4", "4.0.3", "4.0.2", "4.0.1", "4.0.0"],
+  "4.1.0" => ["4.1.0"]
 }.freeze
 
 DOCKER_REGISTRY = "ghcr.io/rake-compiler/rake-compiler-dock-image"
-DOCKER_TAG = "1.11.0.rc1"
+DOCKER_TAG = "1.13.0"
 
 def run(cmd, silent: false)
   puts "  $ #{cmd}" unless silent
@@ -126,6 +137,87 @@ def try_extract_config_h(container_name, config, ruby_version, ruby_api, local_c
   { success: false }
 end
 
+# The common headers are the same on every platform, so they only need to be extracted once per Ruby version.
+def extract_common_headers(container_name, config_h_path, ruby_version)
+  @extracted_common_headers ||= []
+  return if @extracted_common_headers.include?(ruby_version)
+
+  # <include_dir>/<arch>/ruby/config.h
+  include_dir = File.dirname(config_h_path, 3)
+  local_dir = File.join(COMMON_VENDOR_DIR, ruby_version)
+  staging_dir = "#{local_dir}.tmp"
+
+  FileUtils.rm_rf(staging_dir)
+  FileUtils.mkdir_p(staging_dir)
+
+  ["ruby.h", "ruby"].each do |entry|
+    run("docker cp #{container_name}:#{include_dir}/#{entry} #{staging_dir}/#{entry}", silent: true)
+  end
+
+  FileUtils.rm_rf(local_dir)
+  FileUtils.mv(staging_dir, local_dir)
+
+  @extracted_common_headers << ruby_version
+
+  puts "  ✓ Extracted common headers for #{ruby_version}"
+end
+
+# Names of the symbols a libruby-static.a exports, given the output of `llvm-objdump --syms`.
+def parse_exported_symbols(output, darwin:)
+  symbols = output.each_line.filter_map do |line|
+    flags = line[/\A\h{8,16} (.{7}) /, 1]
+
+    next if flags.nil? || flags.start_with?("l")
+    next if line.include?("*UND*") || line.include?(" .hidden ")
+
+    symbol = line.split.last
+    darwin ? symbol.delete_prefix("_") : symbol
+  end
+
+  symbols.grep(/\A[A-Za-z_]\w*\z/).uniq.sort
+end
+
+def extract_symbols(container_name, platform, result, ruby_version)
+  lib_dir = "/usr/local/rake-compiler/ruby/#{result[:install_dir]}/ruby-#{result[:version]}/lib"
+  api = ruby_version.split(".")[0, 2].join(".")
+
+  Dir.mktmpdir do |tmpdir|
+    archive = File.join(tmpdir, "libruby-static.a")
+
+    # Ruby puts its version into the name on macOS
+    copied = ["libruby-static.a", "libruby.#{api}-static.a"].any? do |name|
+      system("docker cp #{container_name}:#{lib_dir}/#{name} #{archive} > /dev/null 2>&1")
+    end
+
+    raise "Could not find libruby-static.a for #{platform}/#{ruby_version} in #{lib_dir}" unless copied
+
+    symbols = parse_exported_symbols(run("#{OBJDUMP} --syms #{archive}", silent: true), darwin: platform.include?("darwin"))
+    raise "Could not read any symbols for #{platform}/#{ruby_version}, is #{OBJDUMP} LLVM's?" unless symbols.include?("rb_ary_entry")
+
+    write_symbols(ruby_version, platform => symbols)
+  end
+
+  puts "  ✓ Extracted symbols for #{platform}/#{ruby_version}"
+end
+
+# Stores the symbols shared by all platforms in common.txt, and the remaining ones in <platform>.txt.
+# Platforms that were vendored earlier are kept.
+def write_symbols(ruby_version, new_symbols)
+  directory = File.join(SYMBOLS_VENDOR_DIR, ruby_version)
+  files = Dir.glob(File.join(directory, "*.txt")).to_h { |path| [File.basename(path, ".txt"), File.readlines(path, chomp: true)] }
+  common = files.delete("common") || []
+
+  symbols = files.transform_values { |extra| common + extra }.merge(new_symbols)
+  common = symbols.values.reduce(:&).sort
+
+  FileUtils.mkdir_p(directory)
+  File.write(File.join(directory, "common.txt"), common.map { |symbol| "#{symbol}\n" }.join)
+
+  symbols.each do |platform, names|
+    File.write(File.join(directory, "#{platform}.txt"), (names - common).sort.map { |symbol| "#{symbol}\n" }.join)
+  end
+end
+
 def extract_headers_for_platform(platform, config)
   image_name = "#{DOCKER_REGISTRY}:#{DOCKER_TAG}-mri-#{config[:image]}"
   container_name = "rake-cross-compiler-extract-#{platform.gsub(/[^a-z0-9]/, "-")}"
@@ -159,10 +251,14 @@ def extract_headers_for_platform(platform, config)
         else
           puts "  ✓ Extracted config.h for #{platform}/#{ruby_version} (from #{result[:version]})"
         end
+
+        extract_common_headers(container_name, result[:path], ruby_version)
+        extract_symbols(container_name, platform, result, ruby_version)
       else
         puts "  ✗ Could not find config.h for #{ruby_version}"
 
-        FileUtils.rm_rf(local_dir)
+        # Keep headers that were vendored earlier, only clean up the empty directory we just created
+        FileUtils.rm_rf(local_dir) unless File.exist?(File.join(local_config_dir, "config.h"))
       end
     end
   ensure

@@ -52,8 +52,9 @@ module Rake
         # @rbs gnu_platform: String
         # @rbs rubyhdrdir: String
         # @rbs rubyarchhdrdir: String
+        # @rbs stub_library: String
         # @rbs return: String
-        private def self.generate_rbconfig_content: (platform: String, ruby_version: String, zig_target: String, dlext: String, target_os: String, gnu_platform: String, rubyhdrdir: String, rubyarchhdrdir: String) -> String
+        private def self.generate_rbconfig_content: (platform: String, ruby_version: String, zig_target: String, dlext: String, target_os: String, gnu_platform: String, rubyhdrdir: String, rubyarchhdrdir: String, stub_library: String) -> String
       end
     end
   end

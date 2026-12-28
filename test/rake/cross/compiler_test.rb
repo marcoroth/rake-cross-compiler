@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
+require "rake/cross/compiler/ruby_headers"
 
 module Rake
   module Cross
@@ -44,6 +45,25 @@ module Rake
         assert Rake::Cross::Compiler.platform_supported?("x86_64-linux")
         assert Rake::Cross::Compiler.platform_supported?("arm64-darwin")
         refute Rake::Cross::Compiler.platform_supported?("unknown-platform")
+      end
+
+      it "has Ruby 4.0.0 and 4.1.0 headers for all vendored platforms" do
+        versions = Rake::Cross::Compiler.available_ruby_versions(common_only: true)
+
+        assert_includes versions, "4.0.0"
+        assert_includes versions, "4.1.0"
+      end
+
+      it "resolves Ruby 4.1.0 through ruby_cc_version" do
+        assert_equal "4.1.0", Rake::Cross::Compiler.ruby_cc_version("~> 4.1.0")
+        assert_equal "4.1.0:4.0.0", Rake::Cross::Compiler.ruby_cc_version(">= 4.0.0")
+      end
+
+      it "vendors config.h files without the dev-only RUBY_ABI_VERSION" do
+        headers = Dir.glob(File.join(Rake::Cross::Compiler::RubyHeaders::VENDOR_DIR, "*", "*", "ruby", "config.h"))
+
+        refute_empty headers
+        assert_empty(headers.select { |path| File.read(path).include?("#define RUBY_ABI_VERSION") })
       end
 
       it "returns zig target for platform" do

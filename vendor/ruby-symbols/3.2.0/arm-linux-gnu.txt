@@ -1,0 +1,5 @@
+rb_generic_shape_id
+rb_rclass_shape_id
+ruby_current_ec
+strlcat
+strlcpy

@@ -1,0 +1,44 @@
+# Generated from lib/rake/cross/compiler/ruby_symbols.rb with RBS::Inline
+
+module Rake
+  module Cross
+    module Compiler
+      # Lets mkmf checks such as have_func find the functions of Ruby's C API
+      #
+      # When cross-compiling there is no libruby for the target to link against, so mkmf would report
+      # every Ruby function as missing. We vendor the names of the symbols each Ruby exports and turn
+      # them into a stub library. Only mkmf's link checks use it, extensions never link against it.
+      module RubySymbols
+        VENDOR_DIR: String
+
+        STUB_LIBRARY: String
+
+        # Names of the symbols that Ruby exports on a platform
+        #
+        # @rbs platform: String -- Target platform (e.g., "x86_64-linux-gnu")
+        # @rbs ruby_version: String -- Ruby version (e.g., "3.4.0")
+        # @rbs return: Array[String]
+        def self.exported: (platform: String, ruby_version: String) -> Array[String]
+
+        # Build the stub library for a platform and Ruby version
+        #
+        # @rbs platform: String -- Target platform
+        # @rbs ruby_version: String -- Ruby version
+        # @rbs directory: String -- Directory to create the library in
+        # @rbs return: String -- Path to the library
+        def self.build_stub_library: (platform: String, ruby_version: String, directory: String) -> String
+
+        # Symbols are weak on Linux, because Ruby exports a few names that libc may define too.
+        #
+        # @rbs symbols: Array[String]
+        # @rbs darwin: bool
+        # @rbs return: String
+        private def self.stub_source: (Array[String] symbols, darwin: bool) -> String
+
+        # @rbs *command: String
+        # @rbs return: void
+        private def self.run: (*String command) -> void
+      end
+    end
+  end
+end

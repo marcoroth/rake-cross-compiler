@@ -1,18 +1,17 @@
 # frozen_string_literal: true
 
-require "fileutils"
-require "rbconfig"
-
 module Rake
   module Cross
     module Compiler
       # Manages Ruby headers for cross-compilation
       #
-      # Uses the host Ruby's common headers and vendored platform-specific config.h files.
+      # Uses vendored common headers (ruby.h and friends) for each Ruby version and
+      # vendored config.h files for each platform. The host Ruby's headers are never used,
+      # since they only match the host's own Ruby version.
       #
       module RubyHeaders
-        CACHE_DIR = File.expand_path("~/.rake-cross-compiler/ruby-headers") #: String
         VENDOR_DIR = File.expand_path("../../../../vendor/ruby-headers", __dir__) #: String
+        COMMON_VENDOR_DIR = File.expand_path("../../../../vendor/ruby-common-headers", __dir__) #: String
 
         PLATFORM_ARCH_DIRS = {
           "aarch64-linux-gnu" => "aarch64-linux",
@@ -38,48 +37,34 @@ module Rake
         }.freeze #: Hash[String, String]
 
         class << self
-          # Set up headers for a target platform and Ruby version
-          #
-          # Uses host Ruby's common headers + vendored platform-specific config.h
+          # Find the headers for a target platform and Ruby version
           #
           # @rbs platform: String -- Target platform (e.g., "x86_64-linux-gnu")
           # @rbs ruby_version: String -- Ruby version (e.g., "3.4.0")
           # @rbs return: Hash[Symbol, String] -- Paths to header directories { rubyhdrdir:, rubyarchhdrdir: }
           def setup(platform:, ruby_version:)
-            host_hdrdir = RbConfig::CONFIG["rubyhdrdir"]
-            platform_arch_dir = File.join(CACHE_DIR, ruby_version, platform)
+            common_dir = File.join(COMMON_VENDOR_DIR, ruby_version)
+            platform_dir = File.join(VENDOR_DIR, platform, ruby_version)
 
-            ensure_platform_config_h(platform, ruby_version, platform_arch_dir)
+            ensure_vendored!(File.join(common_dir, "ruby.h"), "Ruby #{ruby_version}")
+            ensure_vendored!(File.join(platform_dir, "ruby", "config.h"), "#{platform}/#{ruby_version}")
 
             {
-              rubyhdrdir: host_hdrdir,
-              rubyarchhdrdir: platform_arch_dir
+              rubyhdrdir: common_dir,
+              rubyarchhdrdir: platform_dir
             }
           end
 
           private
 
-          # @rbs platform: String
-          # @rbs ruby_version: String
-          # @rbs arch_dir: String
+          # @rbs path: String
+          # @rbs target: String
           # @rbs return: void
-          def ensure_platform_config_h(platform, ruby_version, arch_dir)
-            config_h_destination = File.join(arch_dir, "ruby", "config.h")
+          def ensure_vendored!(path, target)
+            return if File.exist?(path)
 
-            return if File.exist?(config_h_destination)
-
-            FileUtils.mkdir_p(File.dirname(config_h_destination))
-
-            vendored_path = File.join(VENDOR_DIR, platform, ruby_version, "ruby", "config.h")
-
-            if File.exist?(vendored_path)
-              FileUtils.cp(vendored_path, config_h_destination)
-
-              puts "[rake-cross-compiler] Using vendored config.h for #{platform}/#{ruby_version}"
-            else
-              raise "No vendored config.h for #{platform}/#{ruby_version}. " \
-                    "Run 'ruby scripts/extract-ruby-headers.rb' to extract headers from Docker images."
-            end
+            raise Error, "No vendored #{File.basename(path)} for #{target}. " \
+                         "Run 'ruby scripts/extract-ruby-headers.rb' to extract headers from Docker images."
           end
         end
       end

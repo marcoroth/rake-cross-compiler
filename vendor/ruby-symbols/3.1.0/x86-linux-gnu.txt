@@ -1,0 +1,3 @@
+ruby_current_ec
+strlcat
+strlcpy

@@ -1,0 +1,4 @@
+rb_int128t2big
+ruby_current_ec
+strlcat
+strlcpy

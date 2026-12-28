@@ -1,0 +1,3 @@
+rb_statx_new
+strlcat
+strlcpy

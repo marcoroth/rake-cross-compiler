@@ -1,0 +1,5 @@
+eaccess
+explicit_bzero
+memrchr
+rb_str_normalize_ospath
+ruby_qsort

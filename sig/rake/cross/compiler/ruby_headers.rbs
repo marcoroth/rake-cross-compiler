@@ -5,28 +5,27 @@ module Rake
     module Compiler
       # Manages Ruby headers for cross-compilation
       #
-      # Uses the host Ruby's common headers and vendored platform-specific config.h files.
+      # Uses vendored common headers (ruby.h and friends) for each Ruby version and
+      # vendored config.h files for each platform. The host Ruby's headers are never used,
+      # since they only match the host's own Ruby version.
       module RubyHeaders
-        CACHE_DIR: String
-
         VENDOR_DIR: String
+
+        COMMON_VENDOR_DIR: String
 
         PLATFORM_ARCH_DIRS: Hash[String, String]
 
-        # Set up headers for a target platform and Ruby version
-        #
-        # Uses host Ruby's common headers + vendored platform-specific config.h
+        # Find the headers for a target platform and Ruby version
         #
         # @rbs platform: String -- Target platform (e.g., "x86_64-linux-gnu")
         # @rbs ruby_version: String -- Ruby version (e.g., "3.4.0")
         # @rbs return: Hash[Symbol, String] -- Paths to header directories { rubyhdrdir:, rubyarchhdrdir: }
         def self.setup: (platform: String, ruby_version: String) -> Hash[Symbol, String]
 
-        # @rbs platform: String
-        # @rbs ruby_version: String
-        # @rbs arch_dir: String
+        # @rbs path: String
+        # @rbs target: String
         # @rbs return: void
-        private def self.ensure_platform_config_h: (String platform, String ruby_version, String arch_dir) -> void
+        private def self.ensure_vendored!: (String path, String target) -> void
       end
     end
   end

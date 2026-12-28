@@ -176,9 +176,13 @@ RakeCrossCompiler.sh(
 ### Supported Ruby Versions
 
 Vendored headers are available for:
-- Ruby 3.0.0, 3.1.0, 3.2.0, 3.3.0, 3.4.0, 4.0.0
+- Ruby 3.0.0, 3.1.0, 3.2.0, 3.3.0, 3.4.0, 4.0.0, 4.1.0
 
 Note: Not all Ruby versions are available for all platforms. For example, `arm64-darwin` only has Ruby 3.1.0+. The gem automatically detects which versions are available for your target platforms.
+
+Extensions are always compiled against the headers of the Ruby version they target, so you can build for every supported Ruby version from a single host Ruby.
+
+Checks in your `extconf.rb`, such as `have_func("rb_hash_new_capa")`, are answered for the targeted Ruby version too. The gem ships the names of the functions each Ruby version exports, and `setup_cross_ruby` turns them into a stub library that is only used by these checks.
 
 ## API Reference
 
@@ -233,11 +237,11 @@ Get a RUBY_CC_VERSION string matching the given requirements.
 
 ```ruby
 Rake::Cross::Compiler.ruby_cc_version(">= 3.1.0")
-# => "4.0.0:3.4.0:3.3.0:3.2.0:3.1.0"
+# => "4.1.0:4.0.0:3.4.0:3.3.0:3.2.0:3.1.0"
 
 spec = Gem::Specification.load("my.gemspec")
 Rake::Cross::Compiler.ruby_cc_version(spec.required_ruby_version, platforms: PLATFORMS)
-# => "4.0.0:3.4.0:3.3.0:3.2.0:3.1.0"
+# => "4.1.0:4.0.0:3.4.0:3.3.0:3.2.0:3.1.0"
 ```
 
 ### `Rake::Cross::Compiler.set_ruby_cc_version(*requirements, platforms: nil)`
@@ -254,11 +258,11 @@ Get available Ruby versions from vendored headers.
 
 ```ruby
 Rake::Cross::Compiler.available_ruby_versions
-# => ["3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "4.0.0"]
+# => ["3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "4.0.0", "4.1.0"]
 
 # Only versions available on ALL platforms
 Rake::Cross::Compiler.available_ruby_versions(platforms: PLATFORMS, common_only: true)
-# => ["3.1.0", "3.2.0", "3.3.0", "3.4.0", "4.0.0"]
+# => ["3.1.0", "3.2.0", "3.3.0", "3.4.0", "4.0.0", "4.1.0"]
 ```
 
 ### `Rake::Cross::Compiler.supported_platforms`
