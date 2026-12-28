@@ -113,6 +113,8 @@ bundle exec rake gem:x86_64-linux-gnu  # Build for one platform
 bundle exec rake gem:native            # Build for all platforms
 ```
 
+Require `rake_cross_compiler` at the top of the `Rakefile`, before the extension tasks are defined. Each build then only compiles its own platform.
+
 ### Error Handling
 
 ```ruby

@@ -1,0 +1,32 @@
+# Generated from lib/rake/cross/compiler/platform_filter.rb with RBS::Inline
+
+module Rake
+  module Cross
+    module Compiler
+      # Limits rake-compiler to the platform that is currently being built
+      #
+      # rake-compiler shares tasks like `lib/my_extension/3.4/my_extension.so` between all platforms
+      # with the same file extension. When the tasks for every platform are defined, building one
+      # platform also compiles the first platform that shares its file extension.
+      module PlatformFilter
+        # @rbs platform: String -- Platform rake-compiler is about to define tasks for
+        # @rbs return: void
+        def define_cross_platform_tasks: (String platform) -> void
+
+        # Install the filter in processes started by Rake::Cross::Compiler.sh and .exec
+        #
+        # @rbs return: void
+        def self.install: () -> void
+
+        # Check if a platform should be built in this process
+        #
+        # Every platform is built when the current target isn't one of the given platforms.
+        #
+        # @rbs platform: String -- Platform to check
+        # @rbs platforms: Array[String] -- All platforms of the extension
+        # @rbs return: bool
+        def self.build?: (String platform, Array[String] platforms) -> bool
+      end
+    end
+  end
+end

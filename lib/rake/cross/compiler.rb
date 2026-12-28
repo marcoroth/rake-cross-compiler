@@ -300,5 +300,8 @@ end
 require_relative "compiler/platform"
 require_relative "compiler/zig"
 require_relative "compiler/starter"
+require_relative "compiler/platform_filter"
+
+Rake::Cross::Compiler::PlatformFilter.install
 
 RakeCrossCompiler = Rake::Cross::Compiler
