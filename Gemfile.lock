@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    rake-cross-compiler (0.0.1)
+    rake-cross-compiler (0.1.0)
       rake (>= 13.0)
 
 GEM
