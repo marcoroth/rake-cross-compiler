@@ -9,7 +9,7 @@ Gem::Specification.new do |spec|
   spec.email = ["marco.roth@intergga.ch"]
 
   spec.summary = "Cross-compile Ruby native extensions using Zig"
-  spec.description = "A lightweight alternative to rake-compiler-dock that uses Zig's cross-compilation capabilities instead of Docker containers. Cross-compile your Ruby gems for Linux, macOS, and Windows from any platform."
+  spec.description = "A lightweight alternative to rake-compiler-dock that uses Zig's cross-compilation capabilities instead of Docker containers. Cross-compile your Ruby gems for Linux and macOS from a single machine."
   spec.homepage = "https://github.com/marcoroth/rake-cross-compiler"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.1.0"

@@ -14,7 +14,7 @@ Building native Ruby gems for multiple platforms traditionally requires:
 **rake-cross-compiler** uses Zig's built-in cross-compilation capabilities instead:
 - No Docker required
 - Single `zig` binary handles all targets
-- Cross-compile from any OS to Linux, macOS, and Windows
+- Cross-compile to Linux and macOS from a single machine
 - Vendored Ruby headers for all supported platforms and Ruby versions
 
 ## Installation
@@ -169,9 +169,6 @@ RakeCrossCompiler.sh(
 | `arm-linux-musl` | `arm-linux-musleabihf` |
 | `x86_64-darwin` | `x86_64-macos` |
 | `arm64-darwin` | `aarch64-macos` |
-| `x64-mingw32` | `x86_64-windows-gnu` |
-| `x64-mingw-ucrt` | `x86_64-windows-gnu` |
-| `x86-mingw32` | `x86-windows-gnu` |
 
 ### Supported Ruby Versions
 
@@ -332,7 +329,7 @@ jobs:
 
 1. **Platform-specific code** - Extensions with platform-specific assembly or intrinsics may need additional work.
 
-2. **Windows targets** - Windows cross-compilation is supported but less tested than Linux/macOS.
+2. **Windows targets** - Building gems for Windows isn't supported yet, because there are no vendored Ruby headers for the `mingw` platforms. `setup_cross_ruby` skips them.
 
 ## Development
 
