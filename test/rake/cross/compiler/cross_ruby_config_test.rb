@@ -7,7 +7,6 @@ module Rake
   module Cross
     module Compiler
       class CrossRubyConfigTest < Minitest::Spec
-        # Evaluates the generated rbconfig.rb in an anonymous module, so the real RbConfig stays untouched
         def load_rbconfig(platform, ruby_version = "4.1.0")
           headers = RubyHeaders.setup(platform: platform, ruby_version: ruby_version)
           platform_config = CrossRubyConfig::PLATFORM_CONFIG.fetch(platform)
@@ -36,10 +35,20 @@ module Rake
 
         it "does not pass -bundle to Zig, which can't link macOS bundles" do
           ["arm64-darwin", "x86_64-darwin"].each do |platform|
-            assert_equal "-shared -undefined dynamic_lookup", load_rbconfig(platform)::CONFIG["DLDFLAGS"]
+            assert_equal "-shared -undefined dynamic_lookup -O3 -fno-fast-math", load_rbconfig(platform)::CONFIG["DLDFLAGS"]
           end
 
-          assert_equal "-shared", load_rbconfig("x86_64-linux-gnu")::CONFIG["DLDFLAGS"]
+          assert_equal "-shared -s -O3 -fno-fast-math", load_rbconfig("x86_64-linux-gnu")::CONFIG["DLDFLAGS"]
+        end
+
+        it "optimizes and hardens extensions like rake-compiler-dock, without Zig's sanitizer" do
+          rbconfig = load_rbconfig("x86_64-linux-gnu")
+          flags = "-fno-omit-frame-pointer -fstack-protector-strong -fno-sanitize=undefined -fPIC"
+
+          ["CFLAGS", "CXXFLAGS"].each do |key|
+            assert_equal "-O3 -fno-fast-math #{flags}", rbconfig::CONFIG[key]
+            assert_equal "$(optflags) #{flags}", rbconfig::MAKEFILE_CONFIG[key]
+          end
         end
 
         it "links the stub library into mkmf's checks, but never into extensions" do

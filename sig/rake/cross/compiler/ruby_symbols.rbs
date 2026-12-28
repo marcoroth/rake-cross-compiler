@@ -28,8 +28,6 @@ module Rake
         # @rbs return: String -- Path to the library
         def self.build_stub_library: (platform: String, ruby_version: String, directory: String) -> String
 
-        # Symbols are weak on Linux, because Ruby exports a few names that libc may define too.
-        #
         # @rbs symbols: Array[String]
         # @rbs darwin: bool
         # @rbs return: String

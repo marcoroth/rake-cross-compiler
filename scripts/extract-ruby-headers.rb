@@ -87,7 +87,6 @@ PLATFORMS = {
 
 RUBY_VERSIONS = ["3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "4.0.0", "4.1.0"].freeze
 
-# Only list final releases here, not previews or release candidates.
 VERSION_ALTERNATIVES = {
   "3.0.0" => ["3.0.7", "3.0.6", "3.0.5", "3.0.4", "3.0.3", "3.0.2", "3.0.1"],
   "3.1.0" => ["3.1.7", "3.1.6", "3.1.5", "3.1.4", "3.1.3", "3.1.2", "3.1.1"],
@@ -137,12 +136,10 @@ def try_extract_config_h(container_name, config, ruby_version, ruby_api, local_c
   { success: false }
 end
 
-# The common headers are the same on every platform, so they only need to be extracted once per Ruby version.
 def extract_common_headers(container_name, config_h_path, ruby_version)
   @extracted_common_headers ||= []
   return if @extracted_common_headers.include?(ruby_version)
 
-  # <include_dir>/<arch>/ruby/config.h
   include_dir = File.dirname(config_h_path, 3)
   local_dir = File.join(COMMON_VENDOR_DIR, ruby_version)
   staging_dir = "#{local_dir}.tmp"
@@ -162,7 +159,6 @@ def extract_common_headers(container_name, config_h_path, ruby_version)
   puts "  ✓ Extracted common headers for #{ruby_version}"
 end
 
-# Names of the symbols a libruby-static.a exports, given the output of `llvm-objdump --syms`.
 def parse_exported_symbols(output, darwin:)
   symbols = output.each_line.filter_map do |line|
     flags = line[/\A\h{8,16} (.{7}) /, 1]
@@ -184,7 +180,6 @@ def extract_symbols(container_name, platform, result, ruby_version)
   Dir.mktmpdir do |tmpdir|
     archive = File.join(tmpdir, "libruby-static.a")
 
-    # Ruby puts its version into the name on macOS
     copied = ["libruby-static.a", "libruby.#{api}-static.a"].any? do |name|
       system("docker cp #{container_name}:#{lib_dir}/#{name} #{archive} > /dev/null 2>&1")
     end
@@ -200,8 +195,6 @@ def extract_symbols(container_name, platform, result, ruby_version)
   puts "  ✓ Extracted symbols for #{platform}/#{ruby_version}"
 end
 
-# Stores the symbols shared by all platforms in common.txt, and the remaining ones in <platform>.txt.
-# Platforms that were vendored earlier are kept.
 def write_symbols(ruby_version, new_symbols)
   directory = File.join(SYMBOLS_VENDOR_DIR, ruby_version)
   files = Dir.glob(File.join(directory, "*.txt")).to_h { |path| [File.basename(path, ".txt"), File.readlines(path, chomp: true)] }
@@ -257,7 +250,6 @@ def extract_headers_for_platform(platform, config)
       else
         puts "  ✗ Could not find config.h for #{ruby_version}"
 
-        # Keep headers that were vendored earlier, only clean up the empty directory we just created
         FileUtils.rm_rf(local_dir) unless File.exist?(File.join(local_config_dir, "config.h"))
       end
     end

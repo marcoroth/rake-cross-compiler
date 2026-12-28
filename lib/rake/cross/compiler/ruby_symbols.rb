@@ -66,8 +66,6 @@ module Rake
 
           private
 
-          # Symbols are weak on Linux, because Ruby exports a few names that libc may define too.
-          #
           # @rbs symbols: Array[String]
           # @rbs darwin: bool
           # @rbs return: String

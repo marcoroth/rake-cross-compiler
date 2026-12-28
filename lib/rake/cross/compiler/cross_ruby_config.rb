@@ -224,10 +224,13 @@ module Rake
                 CONFIG["NM"] = "nm"
                 CONFIG["STRIP"] = "strip"
 
-                CONFIG["CFLAGS"] = "-fPIC"
-                CONFIG["CXXFLAGS"] = "-fPIC"
+                CONFIG["optflags"] = "-O3 -fno-fast-math"
+                CONFIG["debugflags"] = ""
+                CONFIG["warnflags"] = ""
+                CONFIG["CFLAGS"] = "$(optflags) -fno-omit-frame-pointer -fstack-protector-strong -fno-sanitize=undefined -fPIC"
+                CONFIG["CXXFLAGS"] = "$(optflags) -fno-omit-frame-pointer -fstack-protector-strong -fno-sanitize=undefined -fPIC"
                 CONFIG["LDFLAGS"] = ""
-                CONFIG["DLDFLAGS"] = "#{target_os == "darwin" ? "-shared -undefined dynamic_lookup" : "-shared"}"
+                CONFIG["DLDFLAGS"] = "#{target_os == "darwin" ? "-shared -undefined dynamic_lookup" : "-shared -s"} $(optflags)"
                 CONFIG["CPPFLAGS"] = ""
 
                 CONFIG["DLEXT"] = "#{dlext}"
@@ -261,18 +264,12 @@ module Rake
                 CONFIG["COMPILE_CXX"] = "$(CXX) $(INCFLAGS) $(CPPFLAGS) $(CXXFLAGS) $(COUTFLAG)$@ -c $<"
                 CONFIG["LINK_SO"] = "$(CC) $(DLDFLAGS) $(LDFLAGS) -o $@ $(OBJS) $(LIBS) $(DLDLIBS)"
 
-                # Only used by mkmf's checks, so have_func can find Ruby's own functions.
                 CONFIG["TRY_LINK"] = "$(CC) -o conftest$(EXEEXT) $(INCFLAGS) $(CPPFLAGS) $(CFLAGS) $(src) " \\
                                      "$(LIBPATH) $(LDFLAGS) $(ARCH_FLAG) $(LOCAL_LIBS) $(LIBS) " \\
                                      #{Shellwords.escape(stub_library).inspect}
 
-                CONFIG["warnflags"] = ""
-                CONFIG["debugflags"] = ""
-                CONFIG["optflags"] = ""
-
                 MAKEFILE_CONFIG = CONFIG.transform_values(&:dup)
 
-                # Like Ruby's own RbConfig.expand, this modifies val in place, which mkmf relies on.
                 def RbConfig.expand(val, config = CONFIG)
                   newval = val.gsub(/\\$\\$|\\$\\(([^()]+)\\)|\\$\\{([^{}]+)\\}/) do |match|
                     key = $1 || $2
@@ -280,7 +277,7 @@ module Rake
                     if key.nil?
                       "$"
                     elsif (value = config[key])
-                      config[key] = false # guards against recursive references
+                      config[key] = false
                       expanded = RbConfig.expand(value.dup, config)
                       config[key] = value
                       expanded
