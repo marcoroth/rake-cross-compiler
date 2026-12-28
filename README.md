@@ -31,7 +31,7 @@ Or add to your Gemfile:
 gem "rake-cross-compiler"
 ```
 
-You'll also need [Zig](https://ziglang.org/download/) installed (version 0.13.0 or later). If Zig is not installed, rake-cross-compiler can auto-download it.
+You'll also need [Zig](https://ziglang.org/download/) installed. The gem is tested with Zig 0.15.2 and 0.17.1. If Zig is not installed, rake-cross-compiler downloads version 0.15.2 for you.
 
 ## Usage
 
@@ -300,9 +300,9 @@ jobs:
           ruby-version: '3.4'
           bundler-cache: true
 
-      - uses: mlugg/setup-zig@v1
+      - uses: mlugg/setup-zig@v2
         with:
-          version: 0.13.0
+          version: 0.17.1
 
       - name: Setup Cross-Ruby Configs
         run: bundle exec rake gem:prepare
