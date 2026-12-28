@@ -68,7 +68,7 @@ module Rake
 
       it "returns zig target for platform" do
         assert_equal "x86_64-linux-gnu.2.17", Rake::Cross::Compiler.zig_target_for("x86_64-linux")
-        assert_equal "aarch64-macos", Rake::Cross::Compiler.zig_target_for("arm64-darwin")
+        assert_equal "aarch64-macos.11.0", Rake::Cross::Compiler.zig_target_for("arm64-darwin")
         assert_equal "x86_64-windows-gnu", Rake::Cross::Compiler.zig_target_for("x64-mingw32")
       end
 
@@ -91,6 +91,10 @@ module Rake
 
       it "sets deployment target for darwin in env_for" do
         env = Rake::Cross::Compiler.env_for("arm64-darwin")
+
+        assert_equal "11.0", env["MACOSX_DEPLOYMENT_TARGET"]
+
+        env = Rake::Cross::Compiler.env_for("x86_64-darwin")
 
         assert_equal "10.13", env["MACOSX_DEPLOYMENT_TARGET"]
       end

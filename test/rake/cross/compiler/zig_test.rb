@@ -87,6 +87,10 @@ module Rake
         it "sets deployment target for darwin in env_for" do
           env = Zig.env_for("arm64-darwin")
 
+          assert_equal "11.0", env["MACOSX_DEPLOYMENT_TARGET"]
+
+          env = Zig.env_for("x86_64-darwin")
+
           assert_equal "10.13", env["MACOSX_DEPLOYMENT_TARGET"]
         end
 

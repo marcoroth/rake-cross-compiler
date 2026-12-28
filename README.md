@@ -169,10 +169,12 @@ RakeCrossCompiler.sh(
 | `arm-linux` | `arm-linux-gnueabihf.2.17` |
 | `arm-linux-gnu` | `arm-linux-gnueabihf.2.17` |
 | `arm-linux-musl` | `arm-linux-musleabihf` |
-| `x86_64-darwin` | `x86_64-macos` |
-| `arm64-darwin` | `aarch64-macos` |
+| `x86_64-darwin` | `x86_64-macos.10.13` |
+| `arm64-darwin` | `aarch64-macos.11.0` |
 
 Gems built for the `linux-gnu` platforms work on systems with glibc 2.17 or newer. Functions that were added to glibc later aren't available to extensions, and `have_func` reports them as missing.
+
+Gems built for `x86_64-darwin` work on macOS 10.13 or newer, and gems built for `arm64-darwin` on macOS 11.0 or newer.
 
 ### Supported Ruby Versions
 

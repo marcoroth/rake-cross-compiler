@@ -160,7 +160,7 @@ module Rake
             env["CFLAGS"] = extra_cflags.join(" ") if extra_cflags.any?
             env["LDFLAGS"] = extra_ldflags.join(" ") if extra_ldflags.any?
 
-            env["MACOSX_DEPLOYMENT_TARGET"] ||= "10.13" if Platform.darwin?(ruby_platform)
+            env["MACOSX_DEPLOYMENT_TARGET"] = target.partition(".").last if Platform.darwin?(ruby_platform)
 
             zig_path = executable
 

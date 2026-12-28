@@ -19,8 +19,8 @@ module Rake
         end
 
         it "returns zig target for darwin platforms" do
-          assert_equal "x86_64-macos", Platform.zig_target("x86_64-darwin")
-          assert_equal "aarch64-macos", Platform.zig_target("arm64-darwin")
+          assert_equal "x86_64-macos.10.13", Platform.zig_target("x86_64-darwin")
+          assert_equal "aarch64-macos.11.0", Platform.zig_target("arm64-darwin")
         end
 
         it "targets glibc 2.17 on all gnu platforms" do

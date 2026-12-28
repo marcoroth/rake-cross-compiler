@@ -19,8 +19,8 @@ module Rake
           "aarch64-linux-musl" => "aarch64-linux-musl",
           "arm-linux-musl" => "arm-linux-musleabihf",
 
-          "x86_64-darwin" => "x86_64-macos",
-          "arm64-darwin" => "aarch64-macos",
+          "x86_64-darwin" => "x86_64-macos.10.13",
+          "arm64-darwin" => "aarch64-macos.11.0",
 
           "x64-mingw32" => "x86_64-windows-gnu",
           "x64-mingw-ucrt" => "x86_64-windows-gnu",
